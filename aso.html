@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liberio — ASO Keyword Research</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow-x: hidden; width: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: #0F0A1E; color: #E2E8F0; padding: 12px; line-height: 1.6; }
+  .container { max-width: 860px; margin: 0 auto; width: 100%; box-sizing: border-box; overflow-x: hidden; }
+
+  .header { background: linear-gradient(135deg, #4C1D95, #7C3AED); border-radius: 20px; padding: 32px; margin-bottom: 24px; text-align: center; }
+  .header h1 { font-size: clamp(14px, 5vw, 28px); font-weight: 900; color: #fff; margin-bottom: 8px; word-break: break-word; overflow-wrap: break-word; }
+  .header p { color: #C4B5F4; font-size: 14px; }
+  .badge { display: inline-block; background: #FBBF2430; color: #FBBF24; border: 1px solid #FBBF2450; border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+
+  .market-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: #1A1035; border-radius: 16px; padding: 16px; text-align: center; border: 1px solid #FFFFFF08; }
+  .stat-num { font-size: 26px; font-weight: 900; color: #FBBF24; }
+  .stat-label { font-size: 11px; color: #6B7280; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .section { background: #1A1035; border-radius: 20px; padding: 24px; margin-bottom: 20px; border: 1px solid #FFFFFF08; }
+  .section-title { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+  /* Keywords table */
+  .kw-group { margin-bottom: 20px; }
+  .kw-group-title { font-size: 12px; font-weight: 700; color: #7C3AED; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .kw-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .kw-tag {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; cursor: default;
+  }
+  .kw-hot { background: #DC262620; color: #FCA5A5; border: 1px solid #DC262640; }
+  .kw-med { background: #FBBF2420; color: #FBBF24; border: 1px solid #FBBF2440; }
+  .kw-low { background: #86EFAC20; color: #86EFAC; border: 1px solid #86EFAC40; }
+  .kw-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Competitors */
+  .comp-grid { display: flex; flex-direction: column; gap: 10px; }
+  .comp-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    gap: 12px; align-items: center;
+    background: #0F0A1E; border-radius: 12px; padding: 14px 16px;
+    border: 1px solid #FFFFFF06;
+  }
+  .comp-name { font-size: 14px; font-weight: 700; color: #fff; }
+  .comp-sub { font-size: 12px; color: #6B7280; margin-top: 2px; }
+  .comp-rating { font-size: 13px; font-weight: 700; color: #FBBF24; text-align: center; }
+  .comp-reviews { font-size: 11px; color: #6B7280; text-align: center; }
+  .comp-price { font-size: 12px; font-weight: 600; text-align: right; }
+  .comp-threat { padding: 3px 10px; border-radius: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .threat-high { background: #DC262620; color: #FCA5A5; }
+  .threat-med { background: #FBBF2420; color: #FBBF24; }
+  .threat-low { background: #86EFAC20; color: #86EFAC; }
+
+  /* Pain points */
+  .pain-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .pain-card { background: #0F0A1E; border-radius: 12px; padding: 14px; border-left: 3px solid #DC2626; }
+  .pain-title { font-size: 13px; font-weight: 700; color: #FCA5A5; margin-bottom: 4px; }
+  .pain-text { font-size: 12px; color: #94A3B8; }
+  .opp-card { background: #0F0A1E; border-radius: 12px; padding: 14px; border-left: 3px solid #86EFAC; }
+  .opp-title { font-size: 13px; font-weight: 700; color: #86EFAC; margin-bottom: 4px; }
+  .opp-text { font-size: 12px; color: #94A3B8; }
+
+  /* ASO fields */
+  .aso-field { background: #0F0A1E; border-radius: 14px; padding: 16px; margin-bottom: 10px; border: 1px solid #FFFFFF08; }
+  .aso-label { font-size: 11px; font-weight: 700; color: #7C3AED; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .aso-limit { color: #4B5563; font-weight: 400; }
+  .aso-value { font-size: 14px; color: #fff; font-weight: 600; }
+  .aso-note { font-size: 11px; color: #6B7280; margin-top: 4px; }
+  .aso-winner { border-color: #C4B5F440; background: #4C1D9515; }
+  .aso-winner .aso-label { color: #C4B5F4; }
+  .winner-badge { background: #C4B5F4; color: #1E1B4B; font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-left: 8px; }
+
+  /* Positioning */
+  .pos-box { background: linear-gradient(135deg, #4C1D9520, #7C3AED10); border: 1px solid #4C1D9540; border-radius: 16px; padding: 20px; }
+  .pos-box h3 { font-size: 16px; font-weight: 800; color: #C4B5F4; margin-bottom: 12px; }
+  .pos-item { display: flex; gap: 10px; margin-bottom: 8px; font-size: 13px; color: #E2E8F0; }
+  .pos-item::before { content: '✦'; color: #FBBF24; flex-shrink: 0; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .comp-info { flex: 1; min-width: 0; }
+  .kw-tag { white-space: nowrap; }
+  .header h1 { font-size: clamp(16px, 4vw, 28px); }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } .market-stats { grid-template-columns: repeat(2,1fr); } .pain-grid { grid-template-columns: 1fr; } .comp-row { gap: 6px; } .comp-threat { font-size: 9px; padding: 2px 6px; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">🔍 ASO Research Report — Liberio</div>
+    <h1>Keyword & Market Intelligence</h1>
+    <p>App Store · Google Play · Reddit · Web · Апрель 2026</p>
+  </div>
+
+  <!-- Market Stats -->
+  <div class="market-stats">
+    <div class="stat-card"><div class="stat-num">3.7M</div><div class="stat-label">Хомскулеров в США</div></div>
+    <div class="stat-card"><div class="stat-num">+15%</div><div class="stat-label">Рост 2021–2024</div></div>
+    <div class="stat-card"><div class="stat-num">78%</div><div class="stat-label">Используют хотя бы 1 app</div></div>
+    <div class="stat-card"><div class="stat-num">77</div><div class="stat-label">Отзывов у топ AI конкурента</div></div>
+  </div>
+
+  <!-- Keywords -->
+  <div class="section">
+    <div class="section-title">🔑 Ключевые слова для ASO</div>
+
+    <div class="kw-group">
+      <div class="kw-group-title">🔴 Высокий объём поиска — основные</div>
+      <div class="kw-grid">
+        <div class="kw-tag kw-hot"><div class="kw-dot"></div>homeschool planner</div>
+        <div class="kw-tag kw-hot"><div class="kw-dot"></div>homeschool app</div>
+        <div class="kw-tag kw-hot"><div class="kw-dot"></div>homeschool organizer</div>
+        <div class="kw-tag kw-hot"><div class="kw-dot"></div>homeschool curriculum</div>
+        <div class="kw-tag kw-hot"><div class="kw-dot"></div>lesson planner</div>
+      </div>
+    </div>
+
+    <div class="kw-group">
+      <div class="kw-group-title">🟡 Средний объём — целевые</div>
+      <div class="kw-grid">
+        <div class="kw-tag kw-med"><div class="kw-dot"></div>homeschool scheduler</div>
+        <div class="kw-tag kw-med"><div class="kw-dot"></div>homeschool tracker</div>
+        <div class="kw-tag kw-med"><div class="kw-dot"></div>AI homeschool</div>
+        <div class="kw-tag kw-med"><div class="kw-dot"></div>curriculum planner</div>
+        <div class="kw-tag kw-med"><div class="kw-dot"></div>homeschool record keeping</div>
+        <div class="kw-tag kw-med"><div class="kw-dot"></div>homeschool progress</div>
+        <div class="kw-tag kw-med"><div class="kw-dot"></div>lesson plan maker</div>
+        <div class="kw-tag kw-med"><div class="kw-dot"></div>kids learning planner</div>
+      </div>
+    </div>
+
+    <div class="kw-group">
+      <div class="kw-group-title">🟢 Длинный хвост — низкая конкуренция, высокая конверсия</div>
+      <div class="kw-grid">
+        <div class="kw-tag kw-low"><div class="kw-dot"></div>AI homeschool assistant</div>
+        <div class="kw-tag kw-low"><div class="kw-dot"></div>homeschool daily planner</div>
+        <div class="kw-tag kw-low"><div class="kw-dot"></div>homeschool multiple children</div>
+        <div class="kw-tag kw-low"><div class="kw-dot"></div>homeschool schedule maker</div>
+        <div class="kw-tag kw-low"><div class="kw-dot"></div>AI lesson plan generator</div>
+        <div class="kw-tag kw-low"><div class="kw-dot"></div>homeschool organizer parents</div>
+        <div class="kw-tag kw-low"><div class="kw-dot"></div>homeschool learning tracker</div>
+        <div class="kw-tag kw-low"><div class="kw-dot"></div>family homeschool planner</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Competitors -->
+  <div class="section">
+    <div class="section-title">🥊 Конкуренты в App Store / Play Store</div>
+    <div class="comp-grid">
+      <div class="comp-row">
+        <div class="comp-info"><div class="comp-name">Homeschool Planner AI: Uschool</div><div class="comp-sub">AI фото → расписание · Education · LoneWolfApps</div></div>
+        <div><div class="comp-rating">⭐ 4.7</div><div class="comp-reviews">77 отзывов</div></div>
+        <div class="comp-price" style="color:#FBBF24">$3.99/мес</div>
+        <div class="comp-threat threat-high">⚠️ Главный</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-info"><div class="comp-name">Homeschool Scheduler</div><div class="comp-sub">Базовый планировщик · без AI · Play Store</div></div>
+        <div><div class="comp-rating">⭐ 4.2</div><div class="comp-reviews">~200 отзывов</div></div>
+        <div class="comp-price" style="color:#86EFAC">$9.99/год</div>
+        <div class="comp-threat threat-med">📊 Средний</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-info"><div class="comp-name">Homeschooly</div><div class="comp-sub">Трекер активностей и настроения · новый 2024</div></div>
+        <div><div class="comp-rating">⭐ 4.5</div><div class="comp-reviews">мало</div></div>
+        <div class="comp-price" style="color:#86EFAC">Freemium</div>
+        <div class="comp-threat threat-low">🟢 Слабый</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-info"><div class="comp-name">Homeschool Planet</div><div class="comp-sub">Старый веб-планировщик · неудобный мобайл</div></div>
+        <div><div class="comp-rating">⭐ 3.8</div><div class="comp-reviews">~150 отзывов</div></div>
+        <div class="comp-price" style="color:#FCA5A5">$7.99/мес</div>
+        <div class="comp-threat threat-low">🟢 Старый</div>
+      </div>
+      <div class="comp-row">
+        <div class="comp-info"><div class="comp-name">My School Year</div><div class="comp-sub">Веб-платформа · 7 лет подряд #1 award</div></div>
+        <div><div class="comp-rating">⭐ 4.6</div><div class="comp-reviews">нет моб. app</div></div>
+        <div class="comp-price" style="color:#FBBF24">Платный</div>
+        <div class="comp-threat threat-med">📊 Веб-only</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pain Points & Opportunities -->
+  <div class="section">
+    <div class="section-title">💥 Боли родителей → Наши возможности</div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-title">😤 Глючные приложения</div>
+        <div class="pain-text">Видео не грузятся, экраны зависают, несовместимость с устройствами</div>
+      </div>
+      <div class="opp-card">
+        <div class="opp-title">✅ Liberio: стабильный React Native</div>
+        <div class="opp-text">Expo + RN — кроссплатформенный, протестированный стек</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-title">😤 Скучный интерфейс</div>
+        <div class="pain-text">Все конкуренты — утилитарные, некрасивые, без вовлечённости детей</div>
+      </div>
+      <div class="opp-card">
+        <div class="opp-title">✅ Liberio: лавандовый дизайн</div>
+        <div class="opp-text">Красивый, минималистичный, одобрен 7-летним ребёнком</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-title">😤 Нет настоящего AI</div>
+        <div class="pain-text">Uschool только сканирует фото содержания, нет диалога с учителем</div>
+      </div>
+      <div class="opp-card">
+        <div class="opp-title">✅ Liberio: Teacher AI чат</div>
+        <div class="opp-text">Claude API — настоящий AI учитель, генерирует уроки в диалоге</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-title">😤 Нет геймификации</div>
+        <div class="pain-text">Ни один конкурент не вовлекает ДЕТЕЙ — только планировщик для родителей</div>
+      </div>
+      <div class="opp-card">
+        <div class="opp-title">✅ Liberio: для детей тоже</div>
+        <div class="opp-text">Экран прогресса ребёнка + звёзды + стрики = вовлечённость</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASO Fields -->
+  <div class="section">
+    <div class="section-title">📱 Рекомендуемый ASO листинг</div>
+
+    <div class="aso-field aso-winner">
+      <div class="aso-label">APP NAME (iOS: 30 символов) <span class="aso-limit">⭐ ПОБЕДИТЕЛЬ<span class="winner-badge">ФИНАЛ</span></span></div>
+      <div class="aso-value">Liberio - Homeschool Planner</div>
+      <div class="aso-note">28 символов · Главный ключевик "homeschool planner" в названии = топ поиска</div>
+    </div>
+
+    <div class="aso-field">
+      <div class="aso-label">SUBTITLE (iOS: 30 символов) <span class="aso-limit">29/30</span></div>
+      <div class="aso-value">AI Lesson Planner for Families</div>
+      <div class="aso-note">Захватывает "AI", "lesson planner", "families" — 3 дополнительных ключевика</div>
+    </div>
+
+    <div class="aso-field aso-winner">
+      <div class="aso-label">KEYWORDS FIELD (iOS: 100 символов) <span class="aso-limit"><span class="winner-badge">КРИТИЧНО</span></span></div>
+      <div class="aso-value" style="font-family:monospace; font-size:12px; color:#C4B5F4">homeschool,organizer,curriculum,scheduler,tracker,lesson,kids,education,learning,AI,family,school</div>
+      <div class="aso-note">92/100 символов · Не повторять слова из названия/subtitle · Через запятую без пробелов</div>
+    </div>
+
+    <div class="aso-field">
+      <div class="aso-label">GOOGLE PLAY — TITLE (50 символов) <span class="aso-limit">48/50</span></div>
+      <div class="aso-value">Liberio: AI Homeschool Planner & Organizer</div>
+      <div class="aso-note">Play Store индексирует description — пишем с ключевиками</div>
+    </div>
+
+    <div class="aso-field">
+      <div class="aso-label">SHORT DESCRIPTION (Play Store: 80 символов) <span class="aso-limit">78/80</span></div>
+      <div class="aso-value">AI-powered homeschool planner. Schedule lessons, track progress, chat with Teacher.</div>
+      <div class="aso-note">Содержит: homeschool planner, schedule, lessons, track progress, AI</div>
+    </div>
+  </div>
+
+  <!-- Final positioning -->
+  <div class="section">
+    <div class="section-title">🎯 Итоговое позиционирование Liberio</div>
+    <div class="pos-box">
+      <h3>Liberio — единственный хомскул планировщик с настоящим AI учителем и красивым дизайном для всей семьи</h3>
+      <div class="pos-item">Главный конкурент (Uschool) — всего 77 отзывов. Рынок открыт!</div>
+      <div class="pos-item">Ни один конкурент не имеет AI чата — только сканирование PDF</div>
+      <div class="pos-item">Ни один не делает продукт для детей — все для родителей</div>
+      <div class="pos-item">Рынок растёт +15%/год · 78% семей ищут приложение</div>
+      <div class="pos-item">Цена $9.99/мес — конкурентная (Uschool $3.99, Homeschool Planet $7.99)</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

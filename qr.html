@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liberio — Expo Go QR Code</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    background: #F5F3FF;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    background: white;
+    border-radius: 28px;
+    padding: 36px 28px;
+    text-align: center;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(76, 29, 149, 0.15);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: #4C1D95;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #C4B5F4;
+  }
+  .logo-text { font-size: 26px; font-weight: 800; color: #1E1B4B; }
+  .subtitle {
+    font-size: 11px; color: #7C3AED;
+    letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 6px;
+  }
+  .tunnel-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #D1FAE5; color: #065F46;
+    font-size: 11px; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #A7F3D0;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .qr-wrap {
+    background: #F5F3FF;
+    border-radius: 20px;
+    padding: 18px;
+    display: inline-block;
+    margin-bottom: 20px;
+    border: 2px solid #E9D5FF;
+  }
+  #qrcode canvas, #qrcode img { border-radius: 8px; }
+  .url-badge {
+    background: #4C1D95; color: #C4B5F4;
+    font-size: 11px; font-family: monospace;
+    padding: 8px 14px; border-radius: 10px;
+    word-break: break-all; margin-bottom: 20px;
+    display: inline-block;
+  }
+  .steps {
+    text-align: left; background: #F5F3FF;
+    border-radius: 16px; padding: 14px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .step { display: flex; align-items: flex-start; gap: 10px; }
+  .step-num {
+    width: 22px; height: 22px; background: #4C1D95; color: white;
+    border-radius: 50%; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .step-text { font-size: 13px; color: #374151; line-height: 1.5; }
+  .step-text strong { color: #4C1D95; }
+  .note { font-size: 12px; color: #10B981; font-weight: 600; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">◆</div>
+    <span class="logo-text">Liberio</span>
+  </div>
+  <div class="subtitle">AI Homeschool Organizer</div>
+
+  <div class="tunnel-badge">
+    <div class="dot"></div>
+    LAN Mode — быстрая загрузка по Wi-Fi
+  </div>
+
+  <div class="qr-wrap">
+    <div id="qrcode"></div>
+  </div>
+
+  <br>
+  <div class="url-badge">exp://192.168.1.135:8081</div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Установи <strong>Expo Go</strong> (App Store / Play Store)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">
+        <strong>iOS:</strong> наведи камеру на QR → тап по ссылке<br>
+        <strong>Android:</strong> Expo Go → Scan QR code
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Подожди ~20 сек пока загрузится бандл</div>
+    </div>
+  </div>
+
+  <p class="note">⚡ LAN режим · Телефон и компьютер в одной Wi-Fi</p>
+</div>
+
+<script>
+  new QRCode(document.getElementById("qrcode"), {
+    text: "exp://192.168.1.135:8081",
+    width: 240,
+    height: 240,
+    colorDark: "#4C1D95",
+    colorLight: "#F5F3FF",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+</script>
+</body>
+</html>

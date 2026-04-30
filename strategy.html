@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile App Strategy — DoncheFF Playbook</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    background: #0F0A1E;
+    color: #E2E8F0;
+    line-height: 1.6;
+    padding: 32px 24px;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 48px 32px;
+    background: linear-gradient(135deg, #4C1D95, #7C3AED);
+    border-radius: 24px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 70% 30%, #C4B5F430 0%, transparent 60%);
+  }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #FFFFFF15; border: 1px solid #FFFFFF25;
+    border-radius: 20px; padding: 6px 16px;
+    font-size: 12px; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: #C4B5F4;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: 36px; font-weight: 900; color: #FFFFFF;
+    line-height: 1.2; margin-bottom: 12px;
+  }
+  .header h1 span { color: #FBBF24; }
+  .header p { color: #C4B5F4; font-size: 15px; }
+  .stats-row {
+    display: flex; gap: 16px; justify-content: center;
+    margin-top: 24px; flex-wrap: wrap;
+  }
+  .stat {
+    background: #FFFFFF15; border-radius: 12px;
+    padding: 10px 20px; text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 800; color: #FBBF24; }
+  .stat-label { font-size: 11px; color: #C4B5F4; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Section */
+  .section {
+    background: #1A1035;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 1px solid #FFFFFF08;
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .section-title { font-size: 20px; font-weight: 800; color: #FFFFFF; }
+  .section-subtitle { font-size: 12px; color: #7C3AED; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+  .step {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: #0F0A1E; border-radius: 14px; padding: 16px;
+    border: 1px solid #FFFFFF06;
+    transition: border-color 0.2s;
+  }
+  .step:hover { border-color: #4C1D9540; }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: #4C1D95; color: #C4B5F4;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; flex-shrink: 0;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-size: 15px; font-weight: 700; color: #FFFFFF; margin-bottom: 4px; }
+  .step-desc { font-size: 13px; color: #94A3B8; line-height: 1.5; }
+  .step-tag {
+    display: inline-block; margin-top: 8px;
+    background: #4C1D9530; color: #C4B5F4;
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 8px; border: 1px solid #4C1D9540;
+  }
+  .step-tag.yellow { background: #FBBF2420; color: #FBBF24; border-color: #FBBF2440; }
+  .step-tag.green { background: #86EFAC20; color: #86EFAC; border-color: #86EFAC40; }
+  .step-tag.red { background: #FCA5A520; color: #FCA5A5; border-color: #FCA5A540; }
+
+  /* Two columns */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Card */
+  .card {
+    background: #0F0A1E; border-radius: 14px; padding: 16px;
+    border: 1px solid #FFFFFF06;
+  }
+  .card-title { font-size: 13px; font-weight: 700; color: #FFFFFF; margin-bottom: 8px; }
+  .card-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .card-list li {
+    font-size: 12px; color: #94A3B8;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .card-list li::before { content: '→'; color: #7C3AED; flex-shrink: 0; }
+
+  /* Highlight box */
+  .highlight {
+    background: linear-gradient(135deg, #4C1D9520, #7C3AED10);
+    border: 1px solid #4C1D9540;
+    border-radius: 14px; padding: 16px;
+    margin: 12px 0;
+  }
+  .highlight-title { font-size: 13px; font-weight: 700; color: #C4B5F4; margin-bottom: 6px; }
+  .highlight p { font-size: 13px; color: #94A3B8; }
+  .highlight.gold {
+    background: linear-gradient(135deg, #FBBF2415, #F59E0B08);
+    border-color: #FBBF2440;
+  }
+  .highlight.gold .highlight-title { color: #FBBF24; }
+
+  /* Timeline for Liberio */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 16px; align-items: flex-start; }
+  .tl-left {
+    display: flex; flex-direction: column; align-items: center;
+    width: 80px; flex-shrink: 0;
+  }
+  .tl-week {
+    background: #4C1D95; color: #C4B5F4;
+    font-size: 10px; font-weight: 700;
+    padding: 4px 10px; border-radius: 10px;
+    text-align: center; width: 100%; margin-bottom: 4px;
+  }
+  .tl-line {
+    width: 2px; flex: 1; min-height: 40px;
+    background: linear-gradient(to bottom, #4C1D95, #FFFFFF08);
+    margin: 4px 0;
+  }
+  .tl-content {
+    flex: 1; background: #0F0A1E;
+    border: 1px solid #FFFFFF06; border-radius: 14px;
+    padding: 14px; margin-bottom: 16px;
+  }
+  .tl-title { font-size: 14px; font-weight: 700; color: #FFFFFF; margin-bottom: 6px; }
+  .tl-tasks { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .tl-tasks li { font-size: 12px; color: #94A3B8; display: flex; gap: 8px; }
+  .tl-tasks li::before { content: '▸'; color: #7C3AED; }
+  .tl-goal {
+    margin-top: 8px; padding: 6px 10px;
+    background: #FBBF2415; border-radius: 8px;
+    font-size: 11px; color: #FBBF24; font-weight: 600;
+  }
+
+  /* Tools grid */
+  .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 500px) { .tools-grid { grid-template-columns: repeat(2, 1fr); } }
+  .tool-card {
+    background: #0F0A1E; border: 1px solid #FFFFFF08;
+    border-radius: 12px; padding: 14px; text-align: center;
+  }
+  .tool-icon { font-size: 24px; margin-bottom: 6px; }
+  .tool-name { font-size: 13px; font-weight: 700; color: #FFFFFF; }
+  .tool-role { font-size: 11px; color: #6B7280; margin-top: 2px; }
+  .tool-free {
+    margin-top: 6px; display: inline-block;
+    background: #86EFAC20; color: #86EFAC;
+    font-size: 9px; font-weight: 700; padding: 2px 8px;
+    border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .tool-paid {
+    margin-top: 6px; display: inline-block;
+    background: #FBBF2420; color: #FBBF24;
+    font-size: 9px; font-weight: 700; padding: 2px 8px;
+    border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+
+  /* Rules */
+  .rules { display: flex; flex-direction: column; gap: 10px; }
+  .rule {
+    display: flex; gap: 12px; align-items: center;
+    background: #0F0A1E; border-radius: 12px; padding: 14px;
+    border-left: 3px solid #4C1D95;
+  }
+  .rule-num { font-size: 22px; font-weight: 900; color: #4C1D9560; width: 28px; flex-shrink: 0; }
+  .rule-text { font-size: 13px; color: #E2E8F0; }
+  .rule-text strong { color: #C4B5F4; }
+
+  /* Footer */
+  .footer {
+    text-align: center; padding: 32px;
+    background: linear-gradient(135deg, #4C1D9520, transparent);
+    border-radius: 20px; margin-top: 32px;
+    border: 1px solid #4C1D9530;
+  }
+  .footer h3 { font-size: 20px; font-weight: 800; color: #FFFFFF; margin-bottom: 8px; }
+  .footer p { font-size: 13px; color: #6B7280; }
+  .footer .logo { font-size: 32px; margin-bottom: 12px; }
+
+  .divider { height: 1px; background: #FFFFFF08; margin: 8px 0 16px; }
+  .badge-inline {
+    display: inline-block;
+    background: #7C3AED30; color: #C4B5F4;
+    font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 6px; margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">🚀 Mobile App Playbook v1.0</div>
+    <h1>Стратегия построения<br><span>мобильных приложений</span></h1>
+    <p>Составлена на основе реального опыта создателей зарабатывающих $6K–$36K/мес с Claude Code</p>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">$36K</div><div class="stat-label">Макс. доход/мес</div></div>
+      <div class="stat"><div class="stat-num">48ч</div><div class="stat-label">Мин. время до MVP</div></div>
+      <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Целевой рейтинг</div></div>
+      <div class="stat"><div class="stat-num">14 дн</div><div class="stat-label">Free Trial</div></div>
+    </div>
+  </div>
+
+  <!-- ФАЗА 0: ИДЕЯ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#FBBF2420">💡</div>
+      <div>
+        <div class="section-subtitle">Фаза 0 · Фундамент</div>
+        <div class="section-title">Идея + Валидация рынка</div>
+      </div>
+    </div>
+    <div class="highlight gold">
+      <div class="highlight-title">⚡ Главный принцип от Макса ($36K/мес)</div>
+      <p>"Everything comes down to the idea." — Идея + keyword research = 80% успеха. Построить приложение технически — лёгкая часть. Найти нишу с реальным спросом — вот где деньги.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">ASO Keyword Research — ДО начала разработки</div>
+          <div class="step-desc">Находим ключевые слова с высоким спросом и низкой конкуренцией в App Store/Play Store. Используем: AppFollow, Sensor Tower (free tier), App Store поиск вручную. Ищем нишу где есть 10K+ запросов/мес но мало качественных приложений.</div>
+          <span class="step-tag yellow">⏱ 1-2 дня</span>
+          <span class="step-tag">Инструмент: AppFollow / Sensor Tower</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">Анализ конкурентов</div>
+          <div class="step-desc">Смотрим топ-5 приложений в нише: их рейтинги, отзывы (особенно 1-2 звезды — это наши возможности), цены, функции. Находим что они делают плохо — это наше конкурентное преимущество.</div>
+          <span class="step-tag yellow">⏱ 1 день</span>
+          <span class="step-tag">Метод: App Store reviews mining</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Определение монетизации</div>
+          <div class="step-desc">Freemium + Подписка — лучшая модель для AI-приложений. Free Trial 7-14 дней → $X/мес или $Y/год (скидка 40-50%). Годовой план = основной доход.</div>
+          <span class="step-tag green">✅ Проверено на Liberio</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ФАЗА 1: ДИЗАЙН -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#C4B5F420">🎨</div>
+      <div>
+        <div class="section-subtitle">Фаза 1 · Дизайн</div>
+        <div class="section-title">UI/UX — Дизайн-система</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Выбрать инспирацию (Dribbble / Behance)</div>
+          <div class="step-desc">Находим 3-5 дизайнов которые визуально попадают в аудиторию. Не копируем — вдохновляемся. Ключевой критерий: дизайн должен быть понятен нашему пользователю без объяснений.</div>
+          <span class="step-tag yellow">⏱ Полдня</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">Создать дизайн-систему: цвета + шрифты + компоненты</div>
+          <div class="step-desc">Максимум 3 основных цвета + 1 акцент. Один шрифт (Inter, Poppins или Nunito). Описываем все экраны текстом для Claude Code. Делаем HTML-прототип для быстрой проверки до написания RN кода.</div>
+          <span class="step-tag green">✅ Liberio: лавандовый + фиолетовый + жёлтый</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Figma — App Store скриншоты (КРИТИЧНО!)</div>
+          <div class="step-desc">Макс тратит почти 3 минуты из 17 именно на визуалы. Скриншоты в App Store = витрина магазина. Именно они конвертируют просмотры в скачивания. Нужны 5-8 скриншотов с сильными заголовками.</div>
+          <span class="step-tag red">⚠️ Не пропускать</span>
+          <span class="step-tag">Инструмент: Figma (бесплатно)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ФАЗА 2: РАЗРАБОТКА -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#86EFAC20">⚙️</div>
+      <div>
+        <div class="section-subtitle">Фаза 2 · Разработка</div>
+        <div class="section-title">Coding с Claude Code</div>
+      </div>
+    </div>
+    <div class="highlight">
+      <div class="highlight-title">🤖 Правило разработки</div>
+      <p>Claude Code — основной инструмент. Ты не программируешь — ты управляешь. Описываешь что нужно, Claude пишет код. Твоя задача: тестировать, давать фидбэк, направлять.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Boilerplate Setup — стартовый шаблон</div>
+          <div class="step-desc">React Native + Expo — основа. Устанавливаем: React Navigation, SafeAreaProvider, AsyncStorage. Создаём структуру папок: /screens, /components, /hooks, /services. Это наш boilerplate который переиспользуем для всех будущих приложений.</div>
+          <span class="step-tag green">✅ Уже сделано для Liberio</span>
+          <span class="step-tag">Стек: RN + Expo + Supabase</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">V1 — Только ключевые экраны</div>
+          <div class="step-desc">MVP = минимум для запуска. Для Liberio: Onboarding → Dashboard → AI Chat → Paywall. Остальные экраны — после первых пользователей. Не добавляем фичи которые не просили пользователи.</div>
+          <span class="step-tag yellow">⏱ 2-5 дней с Claude</span>
+          <span class="step-tag green">✅ 7 экранов уже готовы</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Backend: Supabase + RevenueCat</div>
+          <div class="step-desc">Supabase: Auth, Database, Storage — бесплатно до 500MB. RevenueCat: In-App Purchases для iOS и Android с одним SDK — бесплатно до $2,500/мес. Claude API: генерация контента — pay-as-you-go.</div>
+          <span class="step-tag">Supabase Free</span>
+          <span class="step-tag">RevenueCat Free до $2.5K</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <div class="step-title">Тестирование через Expo Go</div>
+          <div class="step-desc">Тестируем на реальном телефоне каждый день. Expo Go + QR код → мгновенный preview. Показываем реальным людям из целевой аудитории — не друзьям, а потенциальным пользователям.</div>
+          <span class="step-tag green">✅ Настроено: tunnel активен</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ФАЗА 3: ПУБЛИКАЦИЯ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#FCA5A520">📤</div>
+      <div>
+        <div class="section-subtitle">Фаза 3 · Запуск</div>
+        <div class="section-title">Публикация в App Store & Play Store</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">🍎 Apple App Store</div>
+        <ul class="card-list">
+          <li>Apple Developer Account — $99/год</li>
+          <li>EAS Build (Expo) — компиляция IPA</li>
+          <li>TestFlight — бета тест перед релизом</li>
+          <li>App Store Connect — сабмит</li>
+          <li>Review time: 1-3 дня</li>
+          <li>5-8 скриншотов (iPhone 6.9")</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">🤖 Google Play Store</div>
+        <ul class="card-list">
+          <li>Google Play Console — $25 одноразово</li>
+          <li>EAS Build — компиляция APK/AAB</li>
+          <li>Internal track → Production</li>
+          <li>Review time: 1-7 дней</li>
+          <li>Feature graphic + скриншоты</li>
+          <li>Privacy Policy (обязательно!)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="steps" style="margin-top:16px">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">ASO оптимизация листинга</div>
+          <div class="step-desc">Title: главный ключевой запрос + название. Subtitle: второй по важности ключевик. Description: все ключевые слова естественно. Keywords field (iOS): 100 символов — золото. Это то что приносит органический трафик.</div>
+          <span class="step-tag red">⚠️ Самый важный шаг для органики</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">Launch Day стратегия</div>
+          <div class="step-desc">День 1: пост в homeschool Facebook/Reddit сообществах. Product Hunt запуск (бесплатно). Email знакомым с детьми. Цель первой недели: 50+ скачиваний и 10+ отзывов для алгоритма.</div>
+          <span class="step-tag">Homeschool сообщества</span>
+          <span class="step-tag">Product Hunt</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ФАЗА 4: РОСТ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#86EFAC20">📈</div>
+      <div>
+        <div class="section-subtitle">Фаза 4 · Рост</div>
+        <div class="section-title">Монетизация и масштабирование</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <div class="step-title">Контент-маркетинг (бесплатный трафик)</div>
+          <div class="step-desc">TikTok/Instagram Reels: "смотрите как я планирую образование своих детей" — показываем приложение в деле. YouTube Shorts: "Day in the life homeschool family". Реальные кейсы = виральный контент. Jaxon ($6K/мес) использовал именно это.</div>
+          <span class="step-tag">TikTok · Instagram · YouTube</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <div class="step-title">Отзывы и рейтинг</div>
+          <div class="step-desc">Просим отзыв через 3 дня активного использования (не сразу при открытии). Цель: 4.8+ звёзд. Отвечаем на каждый отзыв — особенно негативный. Рейтинг = доверие = конверсия.</div>
+          <span class="step-tag">Цель: 4.8+ ⭐</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <div class="step-title">Итерации на основе данных</div>
+          <div class="step-desc">Смотрим: где пользователи уходят (funnel dropout), какие фичи используют больше всего, что пишут в отзывах. Каждую неделю — 1 улучшение. Не строим что-то новое — улучшаем то что работает.</div>
+          <span class="step-tag">RevenueCat Analytics</span>
+          <span class="step-tag">Supabase Logs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПЛАН LIBERIO -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#4C1D95">◆</div>
+      <div>
+        <div class="section-subtitle">Конкретный план · Прямо сейчас</div>
+        <div class="section-title">Liberio — Roadmap до запуска</div>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-week">Неделя 1</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-title">🔧 Фикс + Тестирование на телефоне</div>
+          <ul class="tl-tasks">
+            <li>Починить ошибки Expo Go (SafeAreaProvider — уже исправлено)</li>
+            <li>Протестировать все 7 экранов на реальном устройстве</li>
+            <li>ASO Research: найти 20 ключевых слов для Liberio</li>
+            <li>Создать Apple Developer + Google Play аккаунты</li>
+          </ul>
+          <div class="tl-goal">🎯 Цель: приложение работает на телефоне без ошибок</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-week">Неделя 2</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-title">🤖 Backend + AI интеграция</div>
+          <ul class="tl-tasks">
+            <li>Supabase: Auth (email + Google) + таблицы БД</li>
+            <li>RevenueCat: подписки $9.99/мес и $59.99/год</li>
+            <li>Claude API: генерация учебных планов (первая AI фича)</li>
+            <li>Реальные данные вместо mock-данных на экранах</li>
+          </ul>
+          <div class="tl-goal">🎯 Цель: пользователь может зарегистрироваться и купить подписку</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-week">Неделя 3</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-title">🎨 App Store визуалы + Листинг</div>
+          <ul class="tl-tasks">
+            <li>Figma: 6 скриншотов для iPhone + Android</li>
+            <li>App Icon финальная версия</li>
+            <li>ASO-оптимизированное описание (ключевые слова)</li>
+            <li>Privacy Policy + Terms of Service страницы</li>
+          </ul>
+          <div class="tl-goal">🎯 Цель: App Store листинг готов к публикации</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-week">Неделя 4</div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-title">🚀 LAUNCH DAY</div>
+          <ul class="tl-tasks">
+            <li>EAS Build: компиляция iOS + Android</li>
+            <li>TestFlight бета: 10-20 первых пользователей</li>
+            <li>Submit в App Store + Google Play</li>
+            <li>Launch посты: homeschool Reddit, Facebook группы, Product Hunt</li>
+          </ul>
+          <div class="tl-goal">🎯 Цель: 100 скачиваний в первую неделю, 10 платящих пользователей</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИНСТРУМЕНТЫ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#FBBF2420">🛠️</div>
+      <div>
+        <div class="section-subtitle">Полный стек</div>
+        <div class="section-title">Инструменты & Технологии</div>
+      </div>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <div class="tool-icon">🤖</div>
+        <div class="tool-name">Claude Code</div>
+        <div class="tool-role">Весь код приложения</div>
+        <div class="tool-paid">~$20/мес</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">📱</div>
+        <div class="tool-name">Expo + RN</div>
+        <div class="tool-role">iOS + Android из 1 кода</div>
+        <div class="tool-free">Бесплатно</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🗄️</div>
+        <div class="tool-name">Supabase</div>
+        <div class="tool-role">Auth + Database</div>
+        <div class="tool-free">Бесплатно</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">💳</div>
+        <div class="tool-name">RevenueCat</div>
+        <div class="tool-role">Подписки + IAP</div>
+        <div class="tool-free">Бесплатно до $2.5K</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🧠</div>
+        <div class="tool-name">Claude API</div>
+        <div class="tool-role">AI генерация контента</div>
+        <div class="tool-paid">Pay-as-you-go</div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">🎨</div>
+        <div class="tool-name">Figma</div>
+        <div class="tool-role">App Store скриншоты</div>
+        <div class="tool-free">Бесплатно</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЗОЛОТЫЕ ПРАВИЛА -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:#FBBF2420">⚡</div>
+      <div>
+        <div class="section-subtitle">Усвоено от $6K-$36K создателей</div>
+        <div class="section-title">10 Золотых Правил</div>
+      </div>
+    </div>
+    <div class="rules">
+      <div class="rule"><div class="rule-num">1</div><div class="rule-text"><strong>Keyword Research ПЕРВЫЙ</strong> — найди нишу с спросом до написания строчки кода</div></div>
+      <div class="rule"><div class="rule-num">2</div><div class="rule-text"><strong>Ship Fast</strong> — рабочий MVP за 2 недели лучше идеального за 6 месяцев</div></div>
+      <div class="rule"><div class="rule-num">3</div><div class="rule-text"><strong>Claude Code = команда разработки</strong> — ты управляешь, Claude кодирует</div></div>
+      <div class="rule"><div class="rule-num">4</div><div class="rule-text"><strong>Скриншоты продают</strong> — вложи 20% времени в App Store визуалы</div></div>
+      <div class="rule"><div class="rule-num">5</div><div class="rule-text"><strong>Freemium + Trial</strong> — 14 дней бесплатно, потом подписка. Работает.</div></div>
+      <div class="rule"><div class="rule-num">6</div><div class="rule-text"><strong>Узкая ниша выигрывает</strong> — "AI хомскул органайзер" лучше чем "образовательное приложение"</div></div>
+      <div class="rule"><div class="rule-num">7</div><div class="rule-text"><strong>Контент = бесплатный трафик</strong> — показывай приложение в деле в соцсетях</div></div>
+      <div class="rule"><div class="rule-num">8</div><div class="rule-text"><strong>Boilerplate переиспользуй</strong> — Liberio → шаблон для следующих 10 приложений</div></div>
+      <div class="rule"><div class="rule-num">9</div><div class="rule-text"><strong>Отзывы — приоритет</strong> — 4.8+ звёзд = органический рост в сторе</div></div>
+      <div class="rule"><div class="rule-num">10</div><div class="rule-text"><strong>Итерируй по данным</strong> — 1 улучшение в неделю на основе реальных пользователей</div></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="logo">◆</div>
+    <h3>Liberio — первое из многих</h3>
+    <p>Этот playbook работает для любого мобильного приложения.<br>Liberio — это практика. Следующее — будет быстрее.</p>
+    <p style="margin-top:16px; font-size:11px; color:#4C1D95">DoncheFF Mobile App Playbook v1.0 · 2026</p>
+  </div>
+
+</div>
+</body>
+</html>
