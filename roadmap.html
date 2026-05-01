@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liberio — Дорожная карта</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0F0A1E;
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background glow ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 900px; height: 600px;
+      background: radial-gradient(ellipse, rgba(124,58,237,0.35) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 64px 24px 48px;
+      position: relative;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(124,58,237,0.2);
+      border: 1px solid rgba(196,181,244,0.3);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #C4B5F4;
+      letter-spacing: 0.5px;
+      margin-bottom: 28px;
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      background: #C4B5F4;
+      border-radius: 50%;
+    }
+
+    header h1 {
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    header h1 span { color: #C4B5F4; }
+
+    header p {
+      font-size: 18px;
+      color: rgba(255,255,255,0.55);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    /* ── Stats bar ── */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 64px;
+      padding: 0 24px;
+    }
+
+    .stat-pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .stat-pill.done { border-color: rgba(74,222,128,0.4); color: #86EFAC; }
+    .stat-pill.in-progress { border-color: rgba(196,181,244,0.4); color: #C4B5F4; }
+    .stat-pill.planned { border-color: rgba(251,191,36,0.4); color: #FDE68A; }
+
+    .stat-pill .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+    }
+    .stat-pill.done .dot { background: #4ADE80; }
+    .stat-pill.in-progress .dot { background: #C4B5F4; animation: pulse 2s infinite; }
+    .stat-pill.planned .dot { background: #FBBF24; }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    /* ── Timeline ── */
+    .timeline {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, rgba(196,181,244,0.6), rgba(196,181,244,0.05));
+      transform: translateX(-50%);
+    }
+
+    /* ── Week block ── */
+    .week-block {
+      display: grid;
+      grid-template-columns: 1fr 60px 1fr;
+      gap: 0 0;
+      margin-bottom: 48px;
+      align-items: start;
+    }
+
+    .week-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 28px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .week-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(196,181,244,0.25);
+    }
+
+    .week-card.done {
+      background: rgba(74,222,128,0.05);
+      border-color: rgba(74,222,128,0.2);
+    }
+
+    .week-card.current {
+      background: rgba(124,58,237,0.12);
+      border-color: rgba(196,181,244,0.35);
+    }
+
+    .week-card.soon {
+      background: rgba(251,191,36,0.04);
+      border-color: rgba(251,191,36,0.15);
+    }
+
+    /* Center column — week node */
+    .week-node-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-top: 24px;
+    }
+
+    .week-node {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+      z-index: 1;
+      position: relative;
+    }
+
+    .week-node.done {
+      background: #22C55E;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(74,222,128,0.5);
+    }
+
+    .week-node.current {
+      background: linear-gradient(135deg, #7C3AED, #C4B5F4);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(124,58,237,0.7);
+    }
+
+    .week-node.soon {
+      background: rgba(251,191,36,0.15);
+      border: 2px solid rgba(251,191,36,0.4);
+      color: #FBBF24;
+    }
+
+    .week-node.future {
+      background: rgba(255,255,255,0.06);
+      border: 2px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.4);
+    }
+
+    .week-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+
+    .week-label.done { color: #4ADE80; }
+    .week-label.current { color: #C4B5F4; }
+    .week-label.soon { color: #FBBF24; }
+    .week-label.future { color: rgba(255,255,255,0.3); }
+
+    /* Even weeks — card on right, empty left */
+    .week-block.right .left-col { visibility: hidden; }
+    /* Odd weeks — card on left, empty right */
+    .week-block.left .right-col { visibility: hidden; }
+
+    /* ── Card content ── */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .week-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .done .week-title { color: #4ADE80; }
+    .current .week-title { color: #C4B5F4; }
+    .soon .week-title { color: #FBBF24; }
+    .future-card .week-title { color: rgba(255,255,255,0.4); }
+
+    .week-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    .badge-done { background: rgba(74,222,128,0.15); color: #4ADE80; }
+    .badge-now  { background: rgba(196,181,244,0.2); color: #C4B5F4; }
+    .badge-next { background: rgba(251,191,36,0.15); color: #FBBF24; }
+    .badge-future { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); }
+
+    .card-goal {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    /* ── Tasks list ── */
+    .tasks { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .task-icon {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 11px;
+    }
+
+    .task-icon.check {
+      background: rgba(74,222,128,0.2);
+      color: #4ADE80;
+      border: 1px solid rgba(74,222,128,0.4);
+    }
+
+    .task-icon.circle {
+      background: rgba(196,181,244,0.1);
+      border: 1.5px solid rgba(196,181,244,0.3);
+    }
+
+    .task-icon.dot-yellow {
+      background: rgba(251,191,36,0.1);
+      border: 1.5px solid rgba(251,191,36,0.3);
+    }
+
+    .task-text.done-text { color: rgba(255,255,255,0.5); text-decoration: line-through; }
+    .task-text { color: rgba(255,255,255,0.8); }
+
+    .task-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 100px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag-ai { background: rgba(196,181,244,0.2); color: #C4B5F4; }
+    .tag-db { background: rgba(59,130,246,0.2); color: #93C5FD; }
+    .tag-ui { background: rgba(251,191,36,0.15); color: #FDE68A; }
+    .tag-pay { background: rgba(74,222,128,0.15); color: #86EFAC; }
+    .tag-ship { background: rgba(239,68,68,0.15); color: #FCA5A5; }
+
+    /* ── Progress bar overall ── */
+    .progress-section {
+      max-width: 900px;
+      margin: 0 auto 56px;
+      padding: 0 24px;
+    }
+
+    .progress-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .progress-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+    }
+
+    .progress-percent {
+      font-size: 28px;
+      font-weight: 900;
+      color: #C4B5F4;
+    }
+
+    .progress-bar-outer {
+      width: 100%;
+      height: 12px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #7C3AED, #C4B5F4);
+      border-radius: 100px;
+      position: relative;
+    }
+
+    .progress-bar-inner::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 40px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+      border-radius: 100px;
+    }
+
+    .week-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .week-dot-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .week-dot-item.done-dot { color: #4ADE80; }
+    .week-dot-item.now-dot { color: #C4B5F4; }
+
+    .week-dot-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .week-dot-item.done-dot .week-dot-bar { background: #22C55E; }
+    .week-dot-item.now-dot .week-dot-bar {
+      background: linear-gradient(90deg, #7C3AED 40%, rgba(255,255,255,0.08) 40%);
+    }
+
+    /* ── Tech stack ── */
+    .tech-section {
+      max-width: 900px;
+      margin: 0 auto 80px;
+      padding: 0 24px;
+    }
+
+    .section-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .tech-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .tech-chip {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px 20px;
+      text-align: center;
+      min-width: 120px;
+    }
+
+    .tech-chip-icon { font-size: 22px; margin-bottom: 6px; }
+    .tech-chip-name { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.8); }
+    .tech-chip-sub { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+
+    /* ── Nav links ── */
+    .bottom-nav {
+      text-align: center;
+      padding: 0 24px 60px;
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-block;
+      padding: 12px 28px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .nav-link.primary {
+      background: linear-gradient(135deg, #7C3AED, #9D5BF5);
+      color: #fff;
+    }
+
+    .nav-link.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,58,237,0.5); }
+
+    .nav-link.secondary {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.7);
+    }
+
+    .nav-link.secondary:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    /* ── Responsive ── */
+    @media (max-width: 680px) {
+      .timeline::before { left: 24px; }
+
+      .week-block {
+        grid-template-columns: 48px 1fr;
+        grid-template-rows: auto;
+      }
+
+      .week-block .left-col,
+      .week-block.right .left-col { visibility: visible; }
+      .week-block .right-col,
+      .week-block.left .right-col { display: none; }
+
+      .week-node-col {
+        order: -1;
+        padding-top: 20px;
+        align-items: flex-start;
+      }
+
+      .week-block.right .week-card,
+      .week-block.left .week-card {
+        grid-column: 2;
+      }
+
+      .week-block { gap: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════ HEADER ══════════════════════════ -->
+<header>
+  <div class="logo-badge">
+    <div class="logo-dot"></div>
+    LIBERIO · ПЛАН РАЗРАБОТКИ
+  </div>
+  <h1>Дорожная карта<br><span>проекта</span></h1>
+  <p>От прототипа до публикации в App Store и Google Play — 4 недели, чёткий план</p>
+</header>
+
+<!-- ══════════════════════════ STATS ══════════════════════════ -->
+<div class="stats">
+  <div class="stat-pill done"><div class="dot"></div>Неделя 1 завершена</div>
+  <div class="stat-pill in-progress"><div class="dot"></div>Неделя 2 — в работе</div>
+  <div class="stat-pill planned"><div class="dot"></div>Недели 3–4 — запланированы</div>
+</div>
+
+<!-- ══════════════════════════ PROGRESS ══════════════════════════ -->
+<div class="progress-section">
+  <div class="progress-card">
+    <div class="progress-header">
+      <div class="progress-title">Общий прогресс</div>
+      <div class="progress-percent">25%</div>
+    </div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner"></div>
+    </div>
+    <div class="week-dots">
+      <div class="week-dot-item done-dot">
+        <div class="week-dot-bar"></div>
+        Неделя 1
+      </div>
+      <div class="week-dot-item now-dot">
+        <div class="week-dot-bar"></div>
+        Неделя 2
+      </div>
+      <div class="week-dot-item">
+        <div class="week-dot-bar"></div>
+        Неделя 3
+      </div>
+      <div class="week-dot-item">
+        <div class="week-dot-bar"></div>
+        Неделя 4
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ TIMELINE ══════════════════════════ -->
+<div class="timeline">
+
+  <!-- ── НЕДЕЛЯ 1 — DONE ── -->
+  <div class="week-block left">
+    <div class="left-col">
+      <div class="week-card done">
+        <div class="card-header">
+          <span class="week-title">Неделя 1</span>
+          <span class="week-badge badge-done">✓ Готово</span>
+        </div>
+        <div class="card-goal">Дизайн, прототип и исследование рынка</div>
+        <ul class="tasks">
+          <li class="task">
+            <div class="task-icon check">✓</div>
+            <span class="task-text done-text">UI дизайн — 6 экранов приложения</span>
+          </li>
+          <li class="task">
+            <div class="task-icon check">✓</div>
+            <span class="task-text done-text">Лавандовая цветовая система и компоненты</span>
+          </li>
+          <li class="task">
+            <div class="task-icon check">✓</div>
+            <span class="task-text done-text">ASO исследование — ключевые слова <span class="task-tag tag-ui">ASO</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon check">✓</div>
+            <span class="task-text done-text">Анализ конкурентов (Uschool, Homeschooly)</span>
+          </li>
+          <li class="task">
+            <div class="task-icon check">✓</div>
+            <span class="task-text done-text">Базовая навигация React Native + Expo</span>
+          </li>
+          <li class="task">
+            <div class="task-icon check">✓</div>
+            <span class="task-text done-text">Публичная презентация на GitHub Pages</span>
+          </li>
+          <li class="task">
+            <div class="task-icon check">✓</div>
+            <span class="task-text done-text">Стратегия монетизации — Freemium / $9.99</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-node-col">
+      <div class="week-node done">✓</div>
+      <div class="week-label done">ГОТОВО</div>
+    </div>
+    <div class="right-col"></div>
+  </div>
+
+  <!-- ── НЕДЕЛЯ 2 — CURRENT ── -->
+  <div class="week-block right">
+    <div class="left-col"></div>
+    <div class="week-node-col">
+      <div class="week-node current">2</div>
+      <div class="week-label current">СЕЙЧАС</div>
+    </div>
+    <div class="right-col">
+      <div class="week-card current">
+        <div class="card-header">
+          <span class="week-title">Неделя 2</span>
+          <span class="week-badge badge-now">⚡ В работе</span>
+        </div>
+        <div class="card-goal">AI интеграция и база данных</div>
+        <ul class="tasks">
+          <li class="task">
+            <div class="task-icon circle"></div>
+            <span class="task-text">Подключение Claude API — AI-учитель в чате <span class="task-tag tag-ai">AI</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle"></div>
+            <span class="task-text">Supabase — авторизация (magic link) <span class="task-tag tag-db">База данных</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle"></div>
+            <span class="task-text">Таблицы: дети, уроки, прогресс, расписание <span class="task-tag tag-db">База данных</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle"></div>
+            <span class="task-text">Генерация уроков через AI по запросу <span class="task-tag tag-ai">AI</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle"></div>
+            <span class="task-text">Экран онбординга с реальными данными <span class="task-tag tag-ui">UI</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle"></div>
+            <span class="task-text">Система прогресса ребёнка — звёзды и стрики <span class="task-tag tag-ui">UI</span></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── НЕДЕЛЯ 3 ── -->
+  <div class="week-block left">
+    <div class="left-col">
+      <div class="week-card soon">
+        <div class="card-header">
+          <span class="week-title">Неделя 3</span>
+          <span class="week-badge badge-next">Далее</span>
+        </div>
+        <div class="card-goal">Монетизация, тест и скриншоты для магазинов</div>
+        <ul class="tasks">
+          <li class="task">
+            <div class="task-icon dot-yellow"></div>
+            <span class="task-text">RevenueCat SDK — подписки $9.99/мес <span class="task-tag tag-pay">Оплата</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon dot-yellow"></div>
+            <span class="task-text">Paywall экран и управление Pro доступом <span class="task-tag tag-pay">Оплата</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon dot-yellow"></div>
+            <span class="task-text">Push-уведомления — напоминания об уроках</span>
+          </li>
+          <li class="task">
+            <div class="task-icon dot-yellow"></div>
+            <span class="task-text">Полное тестирование iOS и Android</span>
+          </li>
+          <li class="task">
+            <div class="task-icon dot-yellow"></div>
+            <span class="task-text">Скриншоты для App Store и Google Play <span class="task-tag tag-ui">UI</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon dot-yellow"></div>
+            <span class="task-text">Описания на английском (ASO-оптимизация) <span class="task-tag tag-ui">ASO</span></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="week-node-col">
+      <div class="week-node soon">3</div>
+      <div class="week-label soon">ДАЛЕЕ</div>
+    </div>
+    <div class="right-col"></div>
+  </div>
+
+  <!-- ── НЕДЕЛЯ 4 ── -->
+  <div class="week-block right">
+    <div class="left-col"></div>
+    <div class="week-node-col">
+      <div class="week-node future">4</div>
+      <div class="week-label future">ФИНАЛ</div>
+    </div>
+    <div class="right-col">
+      <div class="week-card future-card" style="background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.08);">
+        <div class="card-header">
+          <span class="week-title" style="color:rgba(255,255,255,0.4)">Неделя 4</span>
+          <span class="week-badge badge-future">Публикация</span>
+        </div>
+        <div class="card-goal" style="color:rgba(255,255,255,0.7)">Сборка и отправка в магазины</div>
+        <ul class="tasks">
+          <li class="task">
+            <div class="task-icon circle" style="border-color:rgba(255,255,255,0.15)"></div>
+            <span class="task-text" style="color:rgba(255,255,255,0.5)">EAS Build — финальная сборка iOS и Android <span class="task-tag tag-ship">Релиз</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle" style="border-color:rgba(255,255,255,0.15)"></div>
+            <span class="task-text" style="color:rgba(255,255,255,0.5)">TestFlight — бета тест с реальными семьями</span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle" style="border-color:rgba(255,255,255,0.15)"></div>
+            <span class="task-text" style="color:rgba(255,255,255,0.5)">Отправка в App Store ($99 Apple Dev) <span class="task-tag tag-ship">iOS</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle" style="border-color:rgba(255,255,255,0.15)"></div>
+            <span class="task-text" style="color:rgba(255,255,255,0.5)">Отправка в Google Play ($25 разово) <span class="task-tag tag-ship">Android</span></span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle" style="border-color:rgba(255,255,255,0.15)"></div>
+            <span class="task-text" style="color:rgba(255,255,255,0.5)">Запуск первой маркетинговой кампании</span>
+          </li>
+          <li class="task">
+            <div class="task-icon circle" style="border-color:rgba(255,255,255,0.15)"></div>
+            <span class="task-text" style="color:rgba(255,255,255,0.5)">Цель: первые 100 пользователей 🎯</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════ TECH STACK ══════════════════════════ -->
+<div class="tech-section">
+  <div class="section-label">Технологический стек</div>
+  <div class="tech-grid">
+    <div class="tech-chip">
+      <div class="tech-chip-icon">⚛️</div>
+      <div class="tech-chip-name">React Native</div>
+      <div class="tech-chip-sub">Мобильный фреймворк</div>
+    </div>
+    <div class="tech-chip">
+      <div class="tech-chip-icon">📦</div>
+      <div class="tech-chip-name">Expo</div>
+      <div class="tech-chip-sub">Сборка и деплой</div>
+    </div>
+    <div class="tech-chip">
+      <div class="tech-chip-icon">🤖</div>
+      <div class="tech-chip-name">Claude API</div>
+      <div class="tech-chip-sub">AI учитель</div>
+    </div>
+    <div class="tech-chip">
+      <div class="tech-chip-icon">🗄️</div>
+      <div class="tech-chip-name">Supabase</div>
+      <div class="tech-chip-sub">Auth + База данных</div>
+    </div>
+    <div class="tech-chip">
+      <div class="tech-chip-icon">💳</div>
+      <div class="tech-chip-name">RevenueCat</div>
+      <div class="tech-chip-sub">Подписки</div>
+    </div>
+    <div class="tech-chip">
+      <div class="tech-chip-icon">🚀</div>
+      <div class="tech-chip-name">EAS Build</div>
+      <div class="tech-chip-sub">CI/CD сборка</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ BOTTOM NAV ══════════════════════════ -->
+<div class="bottom-nav">
+  <a href="index.html" class="nav-link secondary">← Дизайн-прототип</a>
+  <a href="strategy.html" class="nav-link primary">Стратегия приложения →</a>
+</div>
+
+</body>
+</html>
